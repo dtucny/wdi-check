@@ -66,15 +66,16 @@ public sealed partial class SnapshotView
         int Count(Func<DeviceResult, bool> f) => results.Count(f);
         var farBehind = Count(r => r.Status == DriverStatus.Behind && r.LagDays > 365);
         var behind = Count(r => r.Status == DriverStatus.Behind) - farBehind;
-        Tiles =
-        [
+        // An array, not a collection expression: its synthesized list type isn't safe to hand to WinUI when trimmed (CsWinRT1032).
+        Tiles = new SummaryTile[]
+        {
             new(Count(r => r.Status == DriverStatus.Current).ToString(), "Current", Severity.Good, Filters.Current),
             new(behind.ToString(), "Behind ≤ 1 yr", behind > 0 ? Severity.Warning : Severity.Neutral, Filters.BehindNear),
             new(farBehind.ToString(), "Over 1 yr behind", farBehind > 0 ? Severity.Critical : Severity.Neutral, Filters.BehindFar),
             new(Count(r => r.Status == DriverStatus.NotComparable).ToString(), "Not comparable", Severity.Neutral, Filters.NotComparable),
             new(Count(r => r.Status == DriverStatus.Inbox).ToString(), "Windows driver", Severity.Neutral, Filters.Inbox),
             new(Count(r => r.Status == DriverStatus.NotIndexed).ToString(), "Not in index", Severity.Neutral, Filters.NotIndexed),
-        ];
+        };
 
         // Behind first: updates the board's or card's vendor lists before those only available elsewhere, each by lag.
         // Then devices Windows Update has an update for that the index doesn't flag.
@@ -169,7 +170,7 @@ public sealed partial class SnapshotView
                 _ => ($"{b.Report.Families.Count(x => x.LagDays > 365)} of {b.Report.Families.Count} driver families on {Display.Vendor(b.Report.Board.Vendor)}'s listing are more than a year behind — worst is {Display.Lag(worst)}.", Severity.Critical),
             };
             BoardVendor = Display.Vendor(b.Report.Board.Vendor);
-            BoardFamilies = b.Families.Select(c => BoardFamilyItem.From([c], BoardVendor)).ToList();
+            BoardFamilies = b.Families.Select(c => BoardFamilyItem.From(new[] { c }, BoardVendor)).ToList();
         }
         BoardPageTitle = s.SelectedBoard?.ProductType?.ToLowerInvariant() switch
         {
