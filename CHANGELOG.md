@@ -9,6 +9,8 @@ WdiCheck consumes the WinDriverIndex data schema, which is versioned separately
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-06
+
 ### Dependencies
 - .NET 10 → 11: the app targets .NET 11 and is built with .NET SDK 11.0.100 (was 10.0.403), so it
   bundles the .NET 11.0.0 runtime. Building from source now needs the .NET 11 SDK.
@@ -362,7 +364,8 @@ First release, against WinDriverIndex data schema 1.0.0.
   and an asset generator.
 - `doc/upstream-requests.md`: problems found in WinDriverIndex and requested changes.
 
-[Unreleased]: https://github.com/dtucny/wdi-check/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/dtucny/wdi-check/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/dtucny/wdi-check/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/dtucny/wdi-check/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/dtucny/wdi-check/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/dtucny/wdi-check/compare/v0.4.0...v0.5.0
