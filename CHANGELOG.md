@@ -9,6 +9,9 @@ WdiCheck consumes the WinDriverIndex data schema, which is versioned separately
 
 ## [Unreleased]
 
+### Dependencies
+- Windows App SDK 2.6.4 → 2.7.0 (`Microsoft.WindowsAppSDK.WinUI`).
+
 ## [0.6.1] - 2026-12-06
 
 ### Added
