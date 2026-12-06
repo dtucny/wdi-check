@@ -10,6 +10,8 @@ WdiCheck consumes the WinDriverIndex data schema, which is versioned separately
 ## [Unreleased]
 
 ### Dependencies
+- .NET 10 → 11: the app targets .NET 11 and is built with .NET SDK 11.0.100 (was 10.0.403), so it
+  bundles the .NET 11.0.0 runtime. Building from source now needs the .NET 11 SDK.
 - Windows App SDK 2.6.4 → 2.7.0 (`Microsoft.WindowsAppSDK.WinUI`).
 
 ## [0.6.1] - 2026-12-06
