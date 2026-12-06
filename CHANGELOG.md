@@ -13,6 +13,10 @@ WdiCheck consumes the WinDriverIndex data schema, which is versioned separately
 - A privacy section in the README, linked from Settings › About and from each release's notes:
   what WdiCheck sends where, and how to turn each optional connection off.
 
+### Fixed
+- The rows under "All components" on the Overview touched the edges of their box; they now have the
+  same inset as its heading.
+
 ## [0.6.0] - 2026-11-04
 
 ### Added
