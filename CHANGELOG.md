@@ -9,6 +9,8 @@ WdiCheck consumes the WinDriverIndex data schema, which is versioned separately
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-06
+
 ### Added
 - A privacy section in the README, linked from Settings › About and from each release's notes:
   what WdiCheck sends where, and how to turn each optional connection off.
@@ -355,7 +357,8 @@ First release, against WinDriverIndex data schema 1.0.0.
   and an asset generator.
 - `doc/upstream-requests.md`: problems found in WinDriverIndex and requested changes.
 
-[Unreleased]: https://github.com/dtucny/wdi-check/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/dtucny/wdi-check/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/dtucny/wdi-check/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/dtucny/wdi-check/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/dtucny/wdi-check/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/dtucny/wdi-check/compare/v0.3.0...v0.4.0
