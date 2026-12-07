@@ -7,9 +7,10 @@ WdiCheck tells you when a newer one is out (Settings › WdiCheck updates).
 
 ## Reporting a vulnerability
 
-Please report it privately, not in a public issue: on the repository's
-[Security tab](https://github.com/dtucny/wdi-check/security), choose **Report a vulnerability**.
-Say what you found, how to reproduce it and which version you used.
+Please report it privately, not in a public issue:
+[report a vulnerability](https://github.com/dtucny/wdi-check/security/advisories/new). That form is
+also under the repository's **Security and quality** tab: **Advisories**, then **Report a
+vulnerability**. Say what you found, how to reproduce it and which version you used.
 
 WdiCheck is maintained by one person in spare time, so there is no guaranteed response time. You
 should hear back within about a week. A confirmed problem is fixed in a new release, and the
