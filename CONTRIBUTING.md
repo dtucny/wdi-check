@@ -1,6 +1,8 @@
 # Contributing to WdiCheck
 
-Bug reports, driver mismatches and pull requests are welcome.
+Bug reports, driver mismatches and pull requests are welcome. Please follow the
+[code of conduct](CODE_OF_CONDUCT.md), and report security problems privately as
+[SECURITY.md](SECURITY.md) describes, not in an issue.
 
 ## Reporting a problem
 

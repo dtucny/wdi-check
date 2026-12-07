@@ -224,7 +224,8 @@ the MSIX removes them; for the zip, delete its folder and that one.
 
 ## Contributing and licence
 
-Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). To report a security
+problem, see [SECURITY.md](SECURITY.md).
 
 Copyright (C) 2026 D. Tucny. WdiCheck is free software under the
 [GNU GPL version 3 or later](LICENSE), with additional terms in [NOTICE](NOTICE): keep the
