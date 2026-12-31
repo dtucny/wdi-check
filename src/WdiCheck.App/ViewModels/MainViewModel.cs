@@ -168,6 +168,8 @@ public sealed partial class MainViewModel : ObservableObject
                     $"Couldn't download WinDriverIndex data and there is no saved copy yet: {ex.Message}",
                 _ => $"Scan failed: {ex.Message}",
             };
+            // A failed scan is when a newer version matters most: it may be the one that fixes it.
+            _ = CheckForUpdateAsync();
         }
         finally
         {

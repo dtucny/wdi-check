@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace WdiCheck.Core.Api;
 
 // Wire models for the WinDriverIndex static JSON API. Written against schema 2.0.0; every
@@ -134,7 +136,12 @@ public sealed class Board
     public string? VendorProductId { get; init; }
     public string Name { get; init; } = "";
     public string? Slug { get; init; }
-    public string? Revision { get; init; }
+    /// <summary>
+    /// The hardware revisions this listing covers, as the vendor writes them: <c>["1.0", "1.1"]</c>, <c>["1.x"]</c>.
+    /// Null when the vendor doesn't list the model per revision.
+    /// </summary>
+    [JsonConverter(typeof(RevisionListConverter))]
+    public string[]? Revision { get; init; }
     public string? Chipset { get; init; }
     public string? Socket { get; init; }
     public string? ProductType { get; init; }

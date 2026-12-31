@@ -106,6 +106,41 @@ public class BoardMatcherTests
         Assert.Equal(2, BoardMatcher.AutoSelect(ranked)?.Board.BoardId);
     }
 
+    [Fact]
+    public void PublishedRevisionsAreUsedOverTheName()
+    {
+        // Schema 2.0.0 from 2026-12-31 publishes the revisions; here the names carry none.
+        Board[] boards =
+        [
+            new() { BoardId = 52, Vendor = "gigabyte", Name = "B650 EAGLE AX", ProductType = "motherboard", Revision = new[] { "1.2" } },
+            new() { BoardId = 138, Vendor = "gigabyte", Name = "B650 EAGLE AX", ProductType = "motherboard", Revision = new[] { "1.0", "1.1" } },
+        ];
+
+        Assert.Equal(138, BoardMatcher.AutoSelect(BoardMatcher.Rank(Gigabyte("B650 EAGLE AX", "1.1"), boards))?.Board.BoardId);
+        Assert.Equal(52, BoardMatcher.AutoSelect(BoardMatcher.Rank(Gigabyte("B650 EAGLE AX", "1.2"), boards))?.Board.BoardId);
+        Assert.Null(BoardMatcher.AutoSelect(BoardMatcher.Rank(Gigabyte("B650 EAGLE AX", "x.x"), boards)));
+    }
+
+    [Theory]
+    [InlineData("""["1.0", "1.1"]""", new[] { "1.0", "1.1" })]   // boards.json since 2026-12-31
+    [InlineData("""["1.x"]""", new[] { "1.x" })]
+    [InlineData("\"1.2\"", new[] { "1.2" })]
+    [InlineData("null", null)]
+    [InlineData("[]", null)]
+    [InlineData("12", null)]
+    [InlineData("""{"from": "1.0"}""", null)]
+    [InlineData("""["1.0", 2, null, ["x"]]""", new[] { "1.0" })]
+    public void BoardRevisionReadsInAnyShape(string json, string[]? expected)
+    {
+        // 0.7.0 and earlier declared this a string and failed on the whole file once it became a list.
+        var body = $$"""{"schema_version": "2.0.0", "data": [{"board_id": 52, "vendor": "gigabyte", "name": "B650 EAGLE AX (rev. 1.2)", "revision": {{json}}, "chipset": "B650"}]}""";
+
+        var board = System.Text.Json.JsonSerializer.Deserialize(body, WdiJsonContext.Default.EnvelopeListBoard)!.Data![0];
+
+        Assert.Equal(expected, board.Revision);
+        Assert.Equal("B650", board.Chipset);
+    }
+
     private static SystemIdentity Gigabyte(string product, string? version) => new()
     {
         BaseBoardManufacturer = "Gigabyte Technology Co., Ltd.",
