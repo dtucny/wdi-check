@@ -9,6 +9,8 @@ WdiCheck consumes the WinDriverIndex data schema, which is versioned separately
 
 ## [Unreleased]
 
+## [0.7.1] - 2027-01-01
+
 ### Fixed
 - **A change to a board's `revision` can no longer stop the catalogue loading.** On 31 December 2026
   WinDriverIndex briefly published it as a list (`["1.0", "1.1"]`); 0.7.0 and earlier expected text
@@ -381,7 +383,8 @@ First release, against WinDriverIndex data schema 1.0.0.
   and an asset generator.
 - `doc/upstream-requests.md`: problems found in WinDriverIndex and requested changes.
 
-[Unreleased]: https://github.com/dtucny/wdi-check/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/dtucny/wdi-check/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/dtucny/wdi-check/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/dtucny/wdi-check/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/dtucny/wdi-check/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/dtucny/wdi-check/compare/v0.5.0...v0.6.0
