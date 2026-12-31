@@ -181,11 +181,19 @@ public static partial class BoardMatcher
                 how = "similar name";
             }
 
-            // Prefer the listed revision that matches the baseboard version (Gigabyte "(rev. 1.x)").
-            if (score >= 0.9 && RevisionMatches(b.Name, boardVersion))
-                score = Math.Min(1.0, score + 0.01);
-            else if (score >= 0.9 && RevisionOf(b.Name) is not null)
-                score -= 0.01;
+            // Gigabyte lists a model once per revision: "(rev. 1.2)", "(rev. 1.0/1.1)", "(rev. 1.x)". The listing that
+            // names the baseboard version outranks one that only covers its series, and that one a listing for other
+            // revisions. With no usable version (often "x.x" or "Default string") the listings tie, so none is
+            // selected automatically.
+            if (score >= 0.9 && RevisionsOf(b.Name) is { } revisions)
+            {
+                score = RevisionFitOf(revisions, boardVersion) switch
+                {
+                    RevisionFit.Exact => Math.Min(1.0, score + 0.01),
+                    RevisionFit.Series => score - 0.005,
+                    _ => score - 0.01,
+                };
+            }
 
             if (score >= 0.5)
                 yield return new BoardCandidate(b, score, $"{field} \"{product}\" ({how})");
@@ -195,20 +203,53 @@ public static partial class BoardMatcher
     private static bool EndsWithTokens(string longer, string shorter) =>
         longer.Length > shorter.Length && longer.EndsWith(" " + shorter, StringComparison.Ordinal);
 
-    private static string? RevisionOf(string name)
+    private enum RevisionFit
     {
-        var m = RevisionRegex().Match(name);
-        return m.Success ? m.Groups[1].Value : null;
+        /// <summary>The listing is for other revisions, or the baseboard version is unknown.</summary>
+        None,
+
+        /// <summary>The listing covers the whole series ("1.x"), or the version gives only the series ("1").</summary>
+        Series,
+
+        /// <summary>The listing names this revision ("1.2", or one of "1.0/1.1").</summary>
+        Exact,
     }
 
-    private static bool RevisionMatches(string boardName, string? boardVersion)
+    /// <summary>The revisions a listing's name covers: "(rev. 1.0/1.1)" gives 1.0 and 1.1; null without a revision.</summary>
+    private static string[]? RevisionsOf(string name)
     {
-        var rev = RevisionOf(boardName);
-        if (rev is null || string.IsNullOrWhiteSpace(boardVersion))
-            return false;
-        // "(rev. 1.x)" matches baseboard versions 1.0, 1.1, 1.x …
-        var major = rev.Split('.')[0];
-        return boardVersion.Trim().StartsWith(major + ".", StringComparison.OrdinalIgnoreCase) || boardVersion.Trim() == major;
+        var m = RevisionRegex().Match(name);
+        return m.Success ? m.Groups[1].Value.Split('/', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries) : null;
+    }
+
+    private static RevisionFit RevisionFitOf(string[] revisions, string? boardVersion)
+    {
+        // Anything but a plain "1.2", "1" or "1.x" (say "x.x" or "Default string") tells nothing.
+        if (boardVersion is null || BoardVersionRegex().Match(boardVersion) is not { Success: true } v)
+            return RevisionFit.None;
+        var major = int.Parse(v.Groups[1].Value);
+        int? minor = int.TryParse(v.Groups[2].Value, out var n) ? n : null;
+
+        var best = RevisionFit.None;
+        foreach (var revision in revisions)
+        {
+            var parts = revision.Split('.');
+            if (!int.TryParse(parts[0], out var listedMajor) || listedMajor != major)
+                continue;
+            if (parts.Length > 1 && int.TryParse(parts[1], out var listedMinor))
+            {
+                if (minor == listedMinor)
+                    return RevisionFit.Exact;
+                if (minor is null)
+                    best = RevisionFit.Series;
+            }
+            else
+            {
+                best = RevisionFit.Series;
+            }
+        }
+
+        return best;
     }
 
     /// <summary>Uppercase alphanumeric tokens; parentheticals like "(MS-7D73)" and "(rev. 1.x)" removed.</summary>
@@ -228,6 +269,9 @@ public static partial class BoardMatcher
     [GeneratedRegex(@"\s+")]
     private static partial Regex SpaceRegex();
 
-    [GeneratedRegex(@"\(rev\.?\s*([0-9x.]+)\)", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"\(rev\.?\s*([0-9x.]+(?:\s*/\s*[0-9x.]+)*)\)", RegexOptions.IgnoreCase)]
     private static partial Regex RevisionRegex();
+
+    [GeneratedRegex(@"^\s*(?:rev\.?\s*)?(\d{1,3})(?:\.(\d{1,3}|x))?\s*$", RegexOptions.IgnoreCase)]
+    private static partial Regex BoardVersionRegex();
 }

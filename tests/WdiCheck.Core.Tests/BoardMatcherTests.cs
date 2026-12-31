@@ -56,6 +56,65 @@ public class BoardMatcherTests
         Assert.Equal(2, auto?.Board.BoardId);
     }
 
+    // Real boards.json rows (2026-12-28): Gigabyte lists a model once per revision or group of revisions.
+    private static readonly Board[] RevisionBoards =
+    [
+        B(52, "gigabyte", "10431", "B650 EAGLE AX (rev. 1.2)", "motherboard"),
+        B(138, "gigabyte", "9445", "B650 EAGLE AX (rev. 1.0/1.1)", "motherboard"),
+        B(139, "gigabyte", "9433", "B650 GAMING X (rev. 1.5)", "motherboard"),
+        B(146, "gigabyte", "8688", "B650 GAMING X (rev. 1.3)", "motherboard"),
+        B(203, "gigabyte", "8561", "B650 GAMING X (rev. 1.0/1.1/1.2)", "motherboard"),
+    ];
+
+    [Theory]
+    [InlineData("B650 EAGLE AX", "1.2", 52)]
+    [InlineData("B650 EAGLE AX", "1.1", 138)]
+    [InlineData("B650 EAGLE AX", "1.0", 138)]
+    [InlineData("B650 GAMING X", "1.5", 139)]
+    [InlineData("B650 GAMING X", "1.3", 146)]
+    [InlineData("B650 GAMING X", "1.2", 203)]
+    [InlineData("B650 GAMING X", "Rev 1.0", 203)]
+    public void GigabyteRevisionListingIsTheOneNamingTheBaseboardVersion(string product, string version, int expected)
+    {
+        var ranked = BoardMatcher.Rank(Gigabyte(product, version), RevisionBoards);
+
+        Assert.Equal(expected, BoardMatcher.AutoSelect(ranked)?.Board.BoardId);
+        Assert.True(ranked[0].Score > ranked[1].Score);
+    }
+
+    [Theory]
+    [InlineData("B650 EAGLE AX", "x.x", 2)]             // what many Gigabyte boards report
+    [InlineData("B650 EAGLE AX", "Default string", 2)]
+    [InlineData("B650 EAGLE AX", null, 2)]
+    [InlineData("B650 EAGLE AX", "1", 2)]               // the series only: either listing could be it
+    [InlineData("B650 EAGLE AX", "1.3", 2)]             // a revision neither listing names
+    [InlineData("B650 GAMING X", "1.4", 3)]
+    public void GigabyteRevisionListingsTieWhenTheVersionDoesntSettleIt(string product, string? version, int tied)
+    {
+        var ranked = BoardMatcher.Rank(Gigabyte(product, version), RevisionBoards);
+
+        Assert.Null(BoardMatcher.AutoSelect(ranked));
+        Assert.Equal(tied, ranked.Count(c => c.Score == ranked[0].Score));
+    }
+
+    [Fact]
+    public void SeriesListingMatchesAnyRevisionInTheSeries()
+    {
+        // "(rev. 2.x)" covers 2.3; "(rev. 1.x)" doesn't.
+        var ranked = BoardMatcher.Rank(Gigabyte("B550 X GAMING", "2.3"), Boards);
+
+        Assert.Equal(2, BoardMatcher.AutoSelect(ranked)?.Board.BoardId);
+    }
+
+    private static SystemIdentity Gigabyte(string product, string? version) => new()
+    {
+        BaseBoardManufacturer = "Gigabyte Technology Co., Ltd.",
+        BaseBoardProduct = product,
+        BaseBoardVersion = version,
+        SystemManufacturer = "Gigabyte Technology Co., Ltd.",
+        SystemProductName = product,
+    };
+
     [Fact]
     public void LenovoMatchesByMachineType()
     {

@@ -9,6 +9,14 @@ WdiCheck consumes the WinDriverIndex data schema, which is versioned separately
 
 ## [Unreleased]
 
+### Fixed
+- **Gigabyte boards listed once per revision are told apart properly** (#31). A listing for several
+  revisions, such as "B650 EAGLE AX (rev. 1.0/1.1)", wasn't recognised as a revision listing, and a
+  board reporting 1.1 counted as matching "(rev. 1.2)". Now the listing that names the board's
+  reported revision is selected. When the board doesn't report a usable one (many report "x.x" or
+  "Default string"), or reports one no listing names, nothing is selected automatically and the
+  board page asks you to pick, instead of quietly choosing one revision's listing.
+
 ## [0.7.0] - 2026-12-06
 
 ### Dependencies
