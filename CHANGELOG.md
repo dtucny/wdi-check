@@ -9,6 +9,23 @@ WdiCheck consumes the WinDriverIndex data schema, which is versioned separately
 
 ## [Unreleased]
 
+### Fixed
+- **A change to a board's `revision` can no longer stop the catalogue loading.** On 31 December 2026
+  WinDriverIndex briefly published it as a list (`["1.0", "1.1"]`); 0.7.0 and earlier expected text
+  there and couldn't read `boards.json` or a board's own file ("Scan failed: The JSON value could not
+  be converted to System.String" on a first run; an existing install carried on with its saved copy).
+  The index has since moved the list to a new `revisions` field. Both fields now read as a list, a
+  single value or nothing, and an unexpected shape is ignored instead of failing the file.
+- The check for a newer WdiCheck also runs when a scan fails, so the update notice still appears
+  when the fix is a newer version.
+- **Gigabyte boards listed once per revision are told apart properly** (#31). A listing for several
+  revisions, such as "B650 EAGLE AX (rev. 1.0/1.1)", wasn't recognised as a revision listing, and a
+  board reporting 1.1 counted as matching "(rev. 1.2)". Now the listing that names the board's
+  reported revision is selected. When the board doesn't report a usable one (many report "x.x" or
+  "Default string"), or reports one no listing names, nothing is selected automatically and the
+  board page asks you to pick, instead of quietly choosing one revision's listing.
+  The revisions come from the catalogue's new `revisions` field, and from the name where it's empty.
+
 ## [0.7.0] - 2026-12-06
 
 ### Dependencies
