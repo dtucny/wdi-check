@@ -141,6 +141,13 @@ public sealed class Board
     /// Null when the vendor doesn't list the model per revision.
     /// </summary>
     [JsonConverter(typeof(RevisionListConverter))]
+    public string[]? Revisions { get; init; }
+
+    /// <summary>
+    /// The revision as text. Not used for matching (<see cref="Revisions"/> is); read leniently because it was
+    /// briefly published as a list (2026-12-31), which 0.7.0 and earlier couldn't load.
+    /// </summary>
+    [JsonConverter(typeof(RevisionListConverter))]
     public string[]? Revision { get; init; }
     public string? Chipset { get; init; }
     public string? Socket { get; init; }

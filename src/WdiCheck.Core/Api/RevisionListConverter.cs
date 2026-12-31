@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 namespace WdiCheck.Core.Api;
 
 /// <summary>
-/// Reads a board's <c>revision</c>: a list of the revisions the listing covers (<c>["1.0", "1.1"]</c>), a single
+/// Reads a board's <c>revisions</c> and <c>revision</c>: a list of the revisions the listing covers (<c>["1.0", "1.1"]</c>), a single
 /// string, or null. Any other shape reads as null rather than failing the whole file, so a change to this one
 /// field can't stop the catalogue loading.
 /// </summary>

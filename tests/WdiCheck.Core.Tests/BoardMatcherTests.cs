@@ -109,11 +109,11 @@ public class BoardMatcherTests
     [Fact]
     public void PublishedRevisionsAreUsedOverTheName()
     {
-        // Schema 2.0.0 from 2026-12-31 publishes the revisions; here the names carry none.
+        // Schema 2.0.0 publishes the revisions in `revisions` from 2027; here the names carry none.
         Board[] boards =
         [
-            new() { BoardId = 52, Vendor = "gigabyte", Name = "B650 EAGLE AX", ProductType = "motherboard", Revision = new[] { "1.2" } },
-            new() { BoardId = 138, Vendor = "gigabyte", Name = "B650 EAGLE AX", ProductType = "motherboard", Revision = new[] { "1.0", "1.1" } },
+            new() { BoardId = 52, Vendor = "gigabyte", Name = "B650 EAGLE AX", ProductType = "motherboard", Revisions = new[] { "1.2" } },
+            new() { BoardId = 138, Vendor = "gigabyte", Name = "B650 EAGLE AX", ProductType = "motherboard", Revisions = new[] { "1.0", "1.1" } },
         ];
 
         Assert.Equal(138, BoardMatcher.AutoSelect(BoardMatcher.Rank(Gigabyte("B650 EAGLE AX", "1.1"), boards))?.Board.BoardId);
@@ -122,7 +122,7 @@ public class BoardMatcherTests
     }
 
     [Theory]
-    [InlineData("""["1.0", "1.1"]""", new[] { "1.0", "1.1" })]   // boards.json since 2026-12-31
+    [InlineData("""["1.0", "1.1"]""", new[] { "1.0", "1.1" })]   // boards.json as published on 2026-12-31
     [InlineData("""["1.x"]""", new[] { "1.x" })]
     [InlineData("\"1.2\"", new[] { "1.2" })]
     [InlineData("null", null)]
@@ -133,11 +133,12 @@ public class BoardMatcherTests
     public void BoardRevisionReadsInAnyShape(string json, string[]? expected)
     {
         // 0.7.0 and earlier declared this a string and failed on the whole file once it became a list.
-        var body = $$"""{"schema_version": "2.0.0", "data": [{"board_id": 52, "vendor": "gigabyte", "name": "B650 EAGLE AX (rev. 1.2)", "revision": {{json}}, "chipset": "B650"}]}""";
+        var body = $$"""{"schema_version": "2.0.0", "data": [{"board_id": 52, "vendor": "gigabyte", "name": "B650 EAGLE AX (rev. 1.2)", "revision": {{json}}, "revisions": {{json}}, "chipset": "B650"}]}""";
 
         var board = System.Text.Json.JsonSerializer.Deserialize(body, WdiJsonContext.Default.EnvelopeListBoard)!.Data![0];
 
         Assert.Equal(expected, board.Revision);
+        Assert.Equal(expected, board.Revisions);
         Assert.Equal("B650", board.Chipset);
     }
 

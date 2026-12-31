@@ -184,9 +184,9 @@ public static partial class BoardMatcher
             // Gigabyte lists a model once per revision: "(rev. 1.2)", "(rev. 1.0/1.1)", "(rev. 1.x)". The listing that
             // names the baseboard version outranks one that only covers its series, and that one a listing for other
             // revisions. With no usable version (often "x.x" or "Default string") the listings tie, so none is
-            // selected automatically. The catalogue publishes the revisions in `revision`; the name is read when it
-            // doesn't (catalogues from before 2026-12-31, saved copies).
-            if (score >= 0.9 && (b.Revision ?? RevisionsOf(b.Name)) is { } revisions)
+            // selected automatically. The catalogue publishes the revisions in `revisions`; the name is read when it
+            // doesn't (catalogues from before 2027, saved copies).
+            if (score >= 0.9 && (b.Revisions ?? RevisionsOf(b.Name)) is { } revisions)
             {
                 score = RevisionFitOf(revisions, boardVersion) switch
                 {
