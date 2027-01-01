@@ -46,13 +46,21 @@ public sealed record VersionRef(DriverVersion Version, DateOnly? Date, IReadOnly
     /// </summary>
     public IReadOnlyList<string> Sources { get; init; } = Array.Empty<string>();
 
+    /// <summary>Where the INF sits in the silicon vendor's own package, for INF-level versions the index has that for.</summary>
+    public IReadOnlyList<SiliconFile> SiliconFiles { get; init; } = Array.Empty<SiliconFile>();
+
     /// <summary>When the index first saw the release.</summary>
     public DateOnly? FirstPublished { get; init; }
 
     internal static VersionRef From(KnownVersion kv) => new(kv.Version, kv.FirstReleased, kv.Artefacts);
 
     internal static VersionRef From(InfRelease r) =>
-        new(r.Version, r.DriverDate, r.Artefacts) { Sources = r.Row.Sources?.ToArray() ?? Array.Empty<string>(), FirstPublished = r.FirstPublished };
+        new(r.Version, r.DriverDate, r.Artefacts)
+        {
+            Sources = r.Row.Sources?.ToArray() ?? Array.Empty<string>(),
+            SiliconFiles = r.Row.SiliconFiles?.ToArray() ?? Array.Empty<SiliconFile>(),
+            FirstPublished = r.FirstPublished,
+        };
 }
 
 public sealed record WaterLevelNote(string Version, DateOnly? FirstPublished, VersionLine? Line);

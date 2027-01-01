@@ -247,6 +247,20 @@
                                         </DataTemplate>
                                     </ItemsRepeater.ItemTemplate>
                                 </ItemsRepeater>
+                                <StackPanel Spacing="2" Margin="0,4,0,0" Visibility="{x:Bind Selected.HasPackage, Mode=OneWay, FallbackValue=Collapsed}">
+                                    <HyperlinkButton Tag="{x:Bind Selected.PackageUrl, Mode=OneWay}" Click="Link_Click" Padding="4,4" HorizontalContentAlignment="Left"
+                                                     ToolTipService.ToolTip="{x:Bind Selected.PackageUrl, Mode=OneWay}">
+                                        <StackPanel>
+                                            <TextBlock Text="{x:Bind Selected.PackageLabel, Mode=OneWay}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <TextBlock Text="{x:Bind Selected.PackageDetail, Mode=OneWay}" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </HyperlinkButton>
+                                    <StackPanel Margin="4,0,0,0" Spacing="2">
+                                        <TextBlock Text="Driver folder" Style="{StaticResource MutedTextStyle}" />
+                                        <TextBlock Text="{x:Bind Selected.PackageFolder, Mode=OneWay}" FontFamily="Consolas" IsTextSelectionEnabled="True" TextWrapping="Wrap" />
+                                        <TextBlock Text="{x:Bind Selected.PackageFolderNote, Mode=OneWay}" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </StackPanel>
                             </StackPanel>
 
                             <Expander Header="Indexed releases of this driver" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"

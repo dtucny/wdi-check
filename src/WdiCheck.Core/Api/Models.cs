@@ -101,6 +101,24 @@ public sealed class InfRow
 
     /// <summary>2.0.x: "silicon" for INFs extracted from the chip vendor's own installer (those rows have no artefacts).</summary>
     public List<string>? Sources { get; init; }
+
+    /// <summary>
+    /// Where the INF sits in the silicon vendor's own package (Intel's Ethernet pack, the NVIDIA, AMD and Intel
+    /// installers). Several entries when the build sits in more than one folder or package; absent before 2027-01-04.
+    /// </summary>
+    public List<SiliconFile>? SiliconFiles { get; init; }
+}
+
+public sealed class SiliconFile
+{
+    /// <summary>The package's direct download.</summary>
+    public string? PackageUrl { get; init; }
+
+    /// <summary>The package's own version, not the driver's.</summary>
+    public string? PackageVersion { get; init; }
+
+    /// <summary>The INF's path inside the package: "Release_31_4/PRO2500/Winx64/W11/e2fn.inf".</summary>
+    public string? Path { get; init; }
 }
 
 /// <summary>2.0.0 manifest.json: size and hash of every aggregate file.</summary>
