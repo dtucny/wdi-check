@@ -9,6 +9,8 @@ WdiCheck consumes the WinDriverIndex data schema, which is versioned separately
 
 ## [Unreleased]
 
+## [0.7.2] - 2027-01-01
+
 ### Fixed
 - **An update seen only in the Windows Update Catalog keeps its source when the index links no
   package for it** (#32). For such a release (DTS APO4x Service 1.16.6.0, for one) the device page
@@ -394,7 +396,8 @@ First release, against WinDriverIndex data schema 1.0.0.
   and an asset generator.
 - `doc/upstream-requests.md`: problems found in WinDriverIndex and requested changes.
 
-[Unreleased]: https://github.com/dtucny/wdi-check/compare/v0.7.1...HEAD
+[Unreleased]: https://github.com/dtucny/wdi-check/compare/v0.7.2...HEAD
+[0.7.2]: https://github.com/dtucny/wdi-check/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/dtucny/wdi-check/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/dtucny/wdi-check/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/dtucny/wdi-check/compare/v0.6.0...v0.6.1
