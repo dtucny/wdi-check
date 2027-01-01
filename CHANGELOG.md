@@ -9,6 +9,14 @@ WdiCheck consumes the WinDriverIndex data schema, which is versioned separately
 
 ## [Unreleased]
 
+### Added
+- **Where an update sits in the chip maker's own package** (#36). When WinDriverIndex knows it (the
+  new `silicon_files` field, due in the data from 4 January 2027: Intel's Ethernet driver pack, and
+  the NVIDIA, AMD and Intel installers), the device page links the package's direct download under
+  "Get the update" and names the folder that holds the driver, to point Device Manager's "Have
+  Disk" or `pnputil /add-driver` at. Where a build sits in several folders, the one for the running
+  Windows and architecture is shown: `W11` on Windows 11, `NDIS68` on Windows 10 in Intel's pack.
+
 ## [0.7.2] - 2027-01-01
 
 ### Fixed

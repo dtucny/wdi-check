@@ -287,6 +287,85 @@ public class InfMatchingTests
         };
 }
 
+public class SiliconFilesTests
+{
+    private const string Pack = "https://downloadmirror.intel.com/935450/Release_31.4.zip";
+
+    // The e2fn.inf row from dtucny/wdi-check#36: one build in two OS folders of Intel's Ethernet pack.
+    private const string Row = """
+        {"inf_name": "e2fn.inf", "driver_ver": "2.1.5.15", "driver_ver_normalised": [2, 1, 5, 15], "driver_date": "2026-10-01",
+         "class": "Net", "family_ids": [88], "artefact_ids": [], "hwids": ["PCI\\VEN_8086&DEV_15F3"], "first_published": "2026-12-20",
+         "sources": ["silicon", "vendor"],
+         "silicon_files": [
+           {"package_url": "https://downloadmirror.intel.com/935450/Release_31.4.zip", "package_version": "31.4",
+            "path": "Release_31_4/PRO2500/Winx64/WS2025/e2fn.inf"},
+           {"package_url": "https://downloadmirror.intel.com/935450/Release_31.4.zip", "package_version": "31.4",
+            "path": "Release_31_4/PRO2500/Winx64/NDIS68/e2fn.inf"},
+           {"package_url": "https://downloadmirror.intel.com/935450/Release_31.4.zip", "package_version": "31.4",
+            "path": "Release_31_4/PRO2500/Winx64/W11/e2fn.inf"}
+         ]}
+        """;
+
+    private static InfRow[] Parse(string rows) =>
+        [.. System.Text.Json.JsonSerializer.Deserialize($$"""{"schema_version": "2.0.0", "data": [{{rows}}]}""", WdiJsonContext.Default.EnvelopeListInfRow)!.Data];
+
+    private static VersionRef Update(params InfRow[] rows)
+    {
+        var matcher = new DeviceMatcher(Fixtures.Index(), InfIndex.Build(rows, Fixtures.Artefacts));
+        var r = matcher.Match(Fixtures.Device("Intel(R) Ethernet Controller I225-V", "1.1.4.43", "Intel", "oem40.inf", [@"PCI\VEN_8086&DEV_15F3"], original: "e2fn.inf"));
+        Assert.Equal(DriverStatus.Behind, r.Status);
+        return r.Target!;
+    }
+
+    [Theory]
+    [InlineData(true, @"Release_31_4\PRO2500\Winx64\W11")]
+    [InlineData(false, @"Release_31_4\PRO2500\Winx64\NDIS68")]
+    public void PicksTheFolderForTheRunningWindows(bool windows11, string folder)
+    {
+        var location = SiliconPackages.For(Update(Parse(Row)), windows11, System.Runtime.InteropServices.Architecture.X64)!;
+
+        Assert.Equal(folder, location.Folder);
+        Assert.Equal("e2fn.inf", location.InfFile);
+        Assert.Equal(Pack, location.Package.AbsoluteUri);
+        Assert.Equal("31.4", location.PackageVersion);
+        Assert.Equal("Release_31.4.zip", location.PackageFile);
+        Assert.True(location.IsArchive);
+    }
+
+    [Fact]
+    public void PrefersThisArchitectureAndKeepsTheIndexOrderOtherwise()
+    {
+        InfRow row(params string[] paths) => new()
+        {
+            InfName = "e2fn.inf", DriverVer = "2.1.5.15", DriverVerNormalised = [2, 1, 5, 15], FamilyIds = [88], Hwids = [@"PCI\VEN_8086&DEV_15F3"],
+            SiliconFiles = [.. paths.Select(p => new SiliconFile { PackageUrl = "https://example.invalid/setup.exe", PackageVersion = "1", Path = p })],
+        };
+        var arm = System.Runtime.InteropServices.Architecture.Arm64;
+
+        Assert.Equal(@"drv\WinArm64\W11", SiliconPackages.For(Update(row("drv/Winx64/W11/e2fn.inf", "drv/WinArm64/W11/e2fn.inf")), true, arm)!.Folder);
+        var plain = SiliconPackages.For(Update(row("a/e2fn.inf", "b/e2fn.inf")), true, arm)!;
+        Assert.Equal("a", plain.Folder);
+        Assert.False(plain.IsArchive);   // an installer: the path only helps after unpacking
+        Assert.Equal("", SiliconPackages.For(Update(row("e2fn.inf")), true, arm)!.Folder);
+    }
+
+    [Fact]
+    public void RowsWithoutTheFieldOrWithUnusableEntriesGiveNothing()
+    {
+        // Before 2027-01-04 the field is absent; an empty list is the usual value after.
+        var absent = Parse("""{"inf_name": "e2fn.inf", "driver_ver": "2.1.5.15", "driver_ver_normalised": [2, 1, 5, 15], "family_ids": [88], "hwids": ["PCI\\VEN_8086&DEV_15F3"]}""");
+        var empty = Parse("""{"inf_name": "e2fn.inf", "driver_ver": "2.1.5.15", "driver_ver_normalised": [2, 1, 5, 15], "family_ids": [88], "hwids": ["PCI\\VEN_8086&DEV_15F3"], "silicon_files": []}""");
+        var unsafeUrl = Parse("""{"inf_name": "e2fn.inf", "driver_ver": "2.1.5.15", "driver_ver_normalised": [2, 1, 5, 15], "family_ids": [88], "hwids": ["PCI\\VEN_8086&DEV_15F3"], "silicon_files": [{"package_url": "http://example.invalid/p.zip", "package_version": "1", "path": "a/e2fn.inf"}, {"package_url": "https://example.invalid/p.zip", "path": ""}]}""");
+        var x64 = System.Runtime.InteropServices.Architecture.X64;
+
+        Assert.Null(absent[0].SiliconFiles);
+        Assert.Null(SiliconPackages.For(Update(absent), true, x64));
+        Assert.Null(SiliconPackages.For(Update(empty), true, x64));
+        Assert.Null(SiliconPackages.For(Update(unsafeUrl), true, x64));
+        Assert.Null(SiliconPackages.For(null, true, x64));
+    }
+}
+
 public class CatalogOnlyInfTests
 {
     private const string DtsId = @"SWC\VEN_DTSI&HID_DTSIAPO4XSERVICE";

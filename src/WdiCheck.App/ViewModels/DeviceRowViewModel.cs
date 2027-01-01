@@ -106,6 +106,21 @@ public sealed class DeviceRowViewModel
                 l.IsBoardVendor))
             .ToList();
 
+        // Where the update sits in the chip maker's own package, for the folder this Windows uses.
+        if (SiliconPackages.For(r.Target, Environment.OSVersion.Version.Build >= 22000,
+                System.Runtime.InteropServices.RuntimeInformation.OSArchitecture) is { } package)
+        {
+            var maker = Display.SiliconVendor(r.Family?.Family.SiliconVendor) ?? "The chip maker";
+            PackageUrl = package.Package.AbsoluteUri;
+            PackageLabel = $"{maker}'s package{(package.PackageVersion is { } pv ? " " + pv : "")} · direct download";
+            PackageDetail = $"{package.PackageFile} from {package.Package.Host}. Opening this link starts the download in your browser.";
+            PackageFolder = package.Folder.Length > 0 ? package.Folder : "(the top folder)";
+            PackageFolderNote = (package.IsArchive
+                    ? $"The folder inside the zip that holds {package.InfFile} for this version of Windows."
+                    : $"Where {package.InfFile} is once the installer is unpacked.")
+                + " Point Device Manager's \"Have Disk\" or pnputil /add-driver at it.";
+        }
+
         if (DownloadLinks.Hint(r) is { } hint)
         {
             HintLabel = hint.Label;
@@ -265,6 +280,14 @@ public sealed class DeviceRowViewModel
     public string HintDetail { get; } = "The chip maker's own driver tool or page";
 
     public bool HasHint => HintUrl.Length > 0;
+
+    /// <summary>The chip maker's own package carrying the update, and the folder in it for this machine.</summary>
+    public string PackageUrl { get; } = "";
+    public string PackageLabel { get; } = "";
+    public string PackageDetail { get; } = "";
+    public string PackageFolder { get; } = "";
+    public string PackageFolderNote { get; } = "";
+    public bool HasPackage => PackageUrl.Length > 0;
     public bool HasLinks => Links.Count > 0;
 
     /// <summary>What Windows Update offers this device, or that it offers nothing (empty while off or not run).</summary>
@@ -305,7 +328,7 @@ public sealed class DeviceRowViewModel
     /// <summary>The vendor lists a newer build: the update it supports, listed first under "Needs attention".</summary>
     public bool IsBehindVendor { get; }
 
-    public bool HasUpdateSources => HasLinks || HasHint;
+    public bool HasUpdateSources => HasLinks || HasHint || HasPackage;
 
     /// <summary>"Family newest", or "Other line in family" when that release is numbered differently from this driver.</summary>
     public string FamilyNewestLabel { get; } = "Family newest";
