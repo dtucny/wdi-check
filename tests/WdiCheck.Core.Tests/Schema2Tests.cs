@@ -287,6 +287,67 @@ public class InfMatchingTests
         };
 }
 
+public class CatalogOnlyInfTests
+{
+    private const string DtsId = @"SWC\VEN_DTSI&HID_DTSIAPO4XSERVICE";
+
+    // Real infs.json rows (2026-12-31): the newest dtsapo4xservice.inf was seen only in the Windows Update Catalog,
+    // so it has sources ["wucatalog"] and no linked package.
+    private static InfRow Dts(string ver, long[] norm, string? date, string published, string[] sources, int[] artefacts) => new()
+    {
+        InfName = "dtsapo4xservice.inf",
+        DriverVer = ver,
+        DriverVerNormalised = [.. norm],
+        DriverDate = date,
+        Class = "SoftwareComponent",
+        FamilyIds = [1],
+        ArtefactIds = [.. artefacts],
+        Hwids = [DtsId],
+        FirstPublished = published,
+        Sources = [.. sources],
+    };
+
+    private static DeviceResult Match(params InfRow[] rows)
+    {
+        var matcher = new DeviceMatcher(Fixtures.Index(), InfIndex.Build(rows, Fixtures.Artefacts));
+        return matcher.Match(Fixtures.Device("DTS APO4x Service", "1.6.9.0", "DTS Inc.", "oem12.inf", [DtsId], original: "dtsapo4xservice.inf"));
+    }
+
+    [Fact]
+    public void ReleaseSeenOnlyInTheCatalogKeepsItsSourceWithoutALinkedPackage()
+    {
+        var r = Match(
+            Dts("1.16.5.0", [1, 16, 5, 0], "2026-02-13", "2026-10-19", ["vendor"], []),
+            Dts("1.16.6.0", [1, 16, 6, 0], null, "2026-09-27", ["wucatalog"], []));
+
+        Assert.Equal(DriverStatus.Behind, r.Status);
+        Assert.Equal("1.16.6.0", r.Update?.Raw);
+        Assert.Empty(r.Update!.Artefacts);
+        Assert.True(r.UpdateOnlyFromCatalog);
+
+        var link = Assert.Single(DownloadLinks.For(r, "msi"));
+        Assert.Equal("wucatalog", link.Vendor);
+        Assert.True(link.IsSearch);
+        Assert.True(link.IsUpstream);
+        Assert.Equal("2026-09-27", link.ReleaseDate);
+        Assert.Equal("https://www.catalog.update.microsoft.com/Search.aspx?q=SWC%5CVEN_DTSI%26HID_DTSIAPO4XSERVICE%201.16.6.0", link.Url.AbsoluteUri);
+        Assert.True(DownloadLinks.IsSafe(link.Url.AbsoluteUri));
+    }
+
+    [Theory]
+    [InlineData("vendor")]              // a vendor's package the index couldn't link: not a Catalog-only release
+    [InlineData("silicon,wucatalog")]   // the chip maker publishes it too
+    [InlineData("")]
+    public void OtherSourcesWithoutAPackageAreNotCatalogOnly(string sources)
+    {
+        var r = Match(Dts("1.16.6.0", [1, 16, 6, 0], null, "2026-09-27", sources.Split(',', StringSplitOptions.RemoveEmptyEntries), []));
+
+        Assert.Equal(DriverStatus.Behind, r.Status);
+        Assert.False(r.UpdateOnlyFromCatalog);
+        Assert.Empty(DownloadLinks.For(r, "msi"));
+    }
+}
+
 public class Schema2DataTests
 {
     [Theory]
