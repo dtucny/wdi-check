@@ -95,12 +95,13 @@ public sealed class DeviceRowViewModel
 
         OtherFamilies = string.Join(", ", r.OtherCandidates.Select(f => f.Name));
 
-        Links = DownloadLinks.For(r.Target, boardVendor)
+        Links = DownloadLinks.For(r, boardVendor)
             .Take(6)
             .Select(l => new LinkItem(
                 $"{VendorName(l.Vendor)} · {(l.Contains is null ? "" : "package ")}{l.Version}",
                 string.Join(" · ", new[] { l.IsBoardVendor ? "Your board vendor" : null, l.ReleaseDate,
-                    l.Contains is null ? null : $"contains {l.Contains}" }.Where(x => !string.IsNullOrEmpty(x))),
+                    l.Contains is null ? null : $"contains {l.Contains}",
+                    l.IsSearch ? "search by this device's hardware ID and the version" : null }.Where(x => !string.IsNullOrEmpty(x))),
                 l.Url.AbsoluteUri,
                 l.IsBoardVendor))
             .ToList();
