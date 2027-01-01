@@ -9,6 +9,8 @@ WdiCheck consumes the WinDriverIndex data schema, which is versioned separately
 
 ## [Unreleased]
 
+## [0.8.0] - 2027-01-01
+
 ### Added
 - **Where an update sits in the chip maker's own package** (#36). When WinDriverIndex knows it (the
   new `silicon_files` field, due in the data from 4 January 2027: Intel's Ethernet driver pack, and
@@ -404,7 +406,8 @@ First release, against WinDriverIndex data schema 1.0.0.
   and an asset generator.
 - `doc/upstream-requests.md`: problems found in WinDriverIndex and requested changes.
 
-[Unreleased]: https://github.com/dtucny/wdi-check/compare/v0.7.2...HEAD
+[Unreleased]: https://github.com/dtucny/wdi-check/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/dtucny/wdi-check/compare/v0.7.2...v0.8.0
 [0.7.2]: https://github.com/dtucny/wdi-check/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/dtucny/wdi-check/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/dtucny/wdi-check/compare/v0.6.1...v0.7.0
