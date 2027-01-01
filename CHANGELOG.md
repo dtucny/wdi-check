@@ -9,6 +9,13 @@ WdiCheck consumes the WinDriverIndex data schema, which is versioned separately
 
 ## [Unreleased]
 
+### Fixed
+- **An update seen only in the Windows Update Catalog keeps its source when the index links no
+  package for it** (#32). For such a release (DTS APO4x Service 1.16.6.0, for one) the device page
+  said to "get it from the vendor" and offered no link. It now says the newer build is from the
+  Catalog, which Windows Update offers to some OEM's machines but not necessarily to this one, and
+  links a Catalog search for the device's hardware ID and that version.
+
 ## [0.7.1] - 2027-01-01
 
 ### Fixed

@@ -40,9 +40,19 @@ public sealed record VersionRef(DriverVersion Version, DateOnly? Date, IReadOnly
     /// <summary>Set for INF-level versions: the INF inside the listed packages that carries this version.</summary>
     public string? InfName { get; init; }
 
+    /// <summary>
+    /// Where the index learned of an INF-level version ("vendor", "wucatalog", "silicon"). It is the only record of
+    /// the source when no package is linked: a release seen only in the Windows Update Catalog has no artefacts.
+    /// </summary>
+    public IReadOnlyList<string> Sources { get; init; } = Array.Empty<string>();
+
+    /// <summary>When the index first saw the release.</summary>
+    public DateOnly? FirstPublished { get; init; }
+
     internal static VersionRef From(KnownVersion kv) => new(kv.Version, kv.FirstReleased, kv.Artefacts);
 
-    internal static VersionRef From(InfRelease r) => new(r.Version, r.DriverDate, r.Artefacts);
+    internal static VersionRef From(InfRelease r) =>
+        new(r.Version, r.DriverDate, r.Artefacts) { Sources = r.Row.Sources?.ToArray() ?? Array.Empty<string>(), FirstPublished = r.FirstPublished };
 }
 
 public sealed record WaterLevelNote(string Version, DateOnly? FirstPublished, VersionLine? Line);
@@ -109,7 +119,12 @@ public sealed class DeviceResult
     /// this machine will be.
     /// </summary>
     public bool UpdateOnlyFromCatalog =>
-        Target is { Artefacts.Count: > 0 } t && t.Artefacts.All(a => string.Equals(a.Vendor, "wucatalog", StringComparison.OrdinalIgnoreCase));
+        Target is { } t && (t.Artefacts.Count > 0
+            ? t.Artefacts.All(a => IsCatalog(a.Vendor))
+            // No linked package: the INF row's own sources say where the release was seen.
+            : t.Sources.Count > 0 && t.Sources.All(IsCatalog));
+
+    private static bool IsCatalog(string source) => string.Equals(source, "wucatalog", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Behind on the evidence of a same-line package version rather than an exact listing or INF.</summary>
     public bool IsApproximate => Confidence == MatchConfidence.SameLine;
